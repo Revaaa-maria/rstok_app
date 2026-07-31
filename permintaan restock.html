@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R-STOK - Permintaan Restock Barang Massal</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome untuk Icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Poppins) -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8fafc;
+        }
+        .bg-primary {
+            background-color: #005a54;
+        }
+        .bg-primary-hover:hover {
+            background-color: #004540;
+        }
+        .bg-menu-active {
+            background-color: #4daaa1;
+        }
+        .text-primary {
+            color: #005a54;
+        }
+    </style>
+</head>
+<body class="text-gray-700 min-h-screen flex">
+
+    
+
+    <div class="flex w-full min-h-screen">
+        <!-- Sidebar Navigation -->
+        <aside class="w-64 bg-slate-50/50 border-r border-gray-200 flex flex-col justify-between p-6 hidden md:flex shrink-0">
+            <div>
+                <!-- Logo R-STOK -->
+                <div class="flex items-center gap-3 mb-8">
+                    <img src="rstok-logo/logo.png" alt="R-STOK Logo" class="h-10 w-auto object-contain" onerror="this.style.display='none'; document.getElementById('sidebar-logo-fallback').classList.remove('hidden');">
+                    <div id="sidebar-logo-fallback" class="hidden w-9 h-9 bg-teal-600 text-white font-bold rounded-lg flex items-center justify-center text-xs">
+                        R
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-base text-teal-900 leading-tight">R-STOK</h1>
+                        <p class="text-[10px] text-gray-400 font-medium tracking-wider">Wholesale Restock</p>
+                    </div>
+                </div>
+
+                <!-- Menu Items -->
+                <nav class="space-y-3 text-xs font-medium">
+                    <a href="dashboard.html" class="flex items-center gap-3 text-gray-600 hover:text-primary p-2.5 rounded-lg transition">
+                        <i class="fa-solid fa-shapes text-sm"></i>
+                        <span>Beranda Dashboard</span>
+                    </a>
+                    
+                    <a href="stok barang.html" class="flex items-center gap-3 text-gray-600 hover:text-primary p-2.5 rounded-lg transition">
+                        <i class="fa-solid fa-boxes-stacked text-sm"></i>
+                        <span>Stock Barang</span>
+                    </a>
+
+                    <!-- Menu Active: Permintaan Restock -->
+                    <a href="permintaan restock.html" class="flex items-center gap-3 text-white bg-menu-active p-2.5 rounded-lg font-semibold shadow-sm">
+                        <i class="fa-solid fa-file-invoice text-sm"></i>
+                        <span>Permintaan Restock</span>
+                    </a>
+
+                    <a href="laporan.html" class="flex items-center gap-3 text-gray-600 hover:text-primary p-2.5 rounded-lg transition">
+                        <i class="fa-solid fa-chart-pie text-sm"></i>
+                        <span>Laporan</span>
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Bottom Menu -->
+            <div class="space-y-3 text-xs font-medium border-t border-gray-200 pt-6">
+                <a href="#" class="flex items-center gap-3 text-gray-600 hover:text-primary p-2 transition">
+                    <i class="fa-solid fa-gear text-sm"></i>
+                    <span>Pengaturan</span>
+                </a>
+                <a href="index.html" class="flex items-center gap-3 text-gray-600 hover:text-red-600 p-2 transition">
+                    <i class="fa-solid fa-right-from-bracket text-sm"></i>
+                    <span>Keluar</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 flex flex-col min-h-screen p-8 md:p-10 justify-between">
+            <div>
+                <!-- Page Header -->
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900">Permintaan Restock Barang Massal</h2>
+                        <p class="text-xs text-gray-500 mt-1">Kelola, tinjau, dan konfirmasi permintaan pengisian ulang stok untuk gudang utama secara efisien.</p>
+                    </div>
+                    
+                    <!-- Action Header Buttons -->
+                    <div class="flex items-center gap-3">
+                        <!-- Button Permintaan Stok Barang Baru -->
+                        <button onclick="toggleNewRestockModal(true)" class="bg-primary bg-primary-hover text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm flex items-center gap-2 transition cursor-pointer">
+                            <i class="fa-solid fa-plus text-xs"></i> Permintaan Stok Barang
+                        </button>
+
+                        <!-- Button Riwayat Pengajuan -->
+                        <button onclick="toggleHistoryModal(true)" class="border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 text-xs font-medium px-4 py-2.5 rounded-lg shadow-sm flex items-center gap-2 transition cursor-pointer">
+                            <i class="fa-solid fa-rotate-left text-xs"></i> Riwayat Pengajuan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Table Container -->
+                <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden mb-8">
+                    <!-- Table Header Controls -->
+                    <div class="p-5 border-b border-gray-200 flex justify-between items-center bg-gray-50/50">
+                        <h3 class="text-base font-bold text-gray-900">Daftar Pengajuan Aktif</h3>
+                        <div class="flex items-center gap-3 text-gray-500">
+                            <button onclick="alert('Opsi penyaringan daftar aktif')" class="hover:text-gray-800 transition"><i class="fa-solid fa-bars-staggered text-sm"></i></button>
+                            <button onclick="alert('Menu opsi tambahan')" class="hover:text-gray-800 transition"><i class="fa-solid fa-ellipsis-vertical text-sm"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Table Data (Dibuat Kosong Awalnya) -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-gray-100/70 text-gray-700 font-semibold border-b border-gray-200">
+                                <tr>
+                                    <th class="py-3.5 px-6">ID Pesanan</th>
+                                    <th class="py-3.5 px-6">Tanggal Buat</th>
+                                    <th class="py-3.5 px-6">Nama Barang</th>
+                                    <th class="py-3.5 px-6">Nama Pemasok</th>
+                                    <th class="py-3.5 px-6 text-center">Jml Produk</th>
+                                    <th class="py-3.5 px-6 text-right">Total Harga</th>
+                                    <th class="py-3.5 px-6 text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pengajuanTableBody" class="divide-y divide-gray-100 text-gray-700">
+                                <!-- Data akan ditambahkan di sini saat submit modal -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Empty State Tampilan Awal -->
+                    <div id="emptyState" class="p-12 text-center flex flex-col items-center justify-center">
+                        <div class="w-14 h-14 bg-gray-100 text-gray-300 rounded-full flex items-center justify-center mb-3">
+                            <i class="fa-solid fa-file-invoice text-xl"></i>
+                        </div>
+                        <p class="text-sm font-semibold text-gray-600">Belum ada pengajuan aktif</p>
+                        <p class="text-xs text-gray-400 mt-1 mb-3">Klik tombol di bawah ini untuk membuat permintaan stok baru.</p>
+                        <button onclick="toggleNewRestockModal(true)" class="bg-teal-50 text-teal-700 hover:bg-teal-100 text-xs font-semibold px-3.5 py-2 rounded-lg transition border border-teal-200">
+                            + Permintaan Stok Barang
+                        </button>
+                    </div>
+
+                    <!-- Pagination Footer -->
+                    <div class="bg-gray-100/70 p-4 border-t border-gray-200 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-gray-500 font-medium">
+                        <div id="entryCounter">
+                            Menampilkan 0 entri pengajuan.
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button class="p-1 text-gray-300 cursor-not-allowed"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>
+                            <button class="w-6 h-6 rounded bg-teal-800 text-white font-bold flex items-center justify-center text-xs">1</button>
+                            <button class="p-1 text-gray-300 cursor-not-allowed"><i class="fa-solid fa-chevron-right text-[10px]"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Action Footer -->
+            <div class="pt-4 border-t border-gray-200 flex justify-end items-center gap-4">
+                <a href="dashboard.html" class="text-xs font-semibold text-teal-800 hover:underline px-4 py-2">
+                    Batalkan
+                </a>
+                <button onclick="sendOrder()" class="bg-primary bg-primary-hover text-white text-xs font-semibold px-5 py-2.5 rounded-lg shadow-sm flex items-center gap-2 transition cursor-pointer">
+                    <i class="fa-solid fa-paper-plane text-xs"></i> Kirim Pesanan
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL DIALOG: PERMINTAAN STOK BARANG BARU -->
+    <div id="newRestockModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-xl shadow-xl overflow-hidden flex flex-col">
+            <!-- Modal Header -->
+            <div class="p-6 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+                <div>
+                    <h3 class="text-base font-bold text-gray-900 flex items-center gap-2">
+                        <i class="fa-solid fa-cart-plus text-teal-700"></i> Buat Permintaan Stok Barang Baru
+                    </h3>
+                    <p class="text-xs text-gray-500 mt-1">Isi data permintaan stok untuk ditambahkan ke daftar pengajuan.</p>
+                </div>
+                <button onclick="toggleNewRestockModal(false)" class="w-8 h-8 rounded-full bg-gray-200 hover:bg-gray-300 text-gray-600 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Modal Form Body -->
+            <form id="newRestockForm" onsubmit="handleNewRestockSubmit(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Nama Barang & Estimasi Unit <span class="text-red-500">*</span></label>
+                    <select id="productSelect" onchange="calculateTotalCost()" required class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-teal-500 bg-white">
+                        <option value="" data-price="0">-- Pilih Nama Barang --</option>
+                        <option value="Kopi Robusta Kemasan 1Kg (Karton)" data-price="850000">Kopi Robusta Kemasan 1Kg (Karton) - Rp 850.000</option>
+                        <option value="Beras Putih Premium 25Kg (Karung)" data-price="320000">Beras Putih Premium 25Kg (Karung) - Rp 320.000</option>
+                        <option value="Minyak Goreng Pouch 2L (Karton)" data-price="210000">Minyak Goreng Pouch 2L (Karton) - Rp 210.000</option>
+                        <option value="Beras Premium 5kg (Sak)" data-price="68000">Beras Premium 5kg (Sak) - Rp 68.000</option>
+                        <option value="Minyak Goreng 2L (Pouch)" data-price="34000">Minyak Goreng 2L (Pouch) - Rp 34.000</option>
+                        <option value="Gula Pasir 1kg (Sak)" data-price="16000">Gula Pasir 1kg (Sak) - Rp 16.000</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Nama Pemasok / Vendor <span class="text-red-500">*</span></label>
+                    <select id="vendorSelect" required class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-teal-500 bg-white">
+                        <option value="">-- Pilih Pemasok Utama --</option>
+                        <option value="PT. Global Logistik Nusantara">PT. Global Logistik Nusantara</option>
+                        <option value="CV. Mitra Makmur Abadi">CV. Mitra Makmur Abadi</option>
+                        <option value="Distributor Utama Jaya">Distributor Utama Jaya</option>
+                        <option value="PT. Sumber Pangan Sentosa">PT. Sumber Pangan Sentosa</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Jumlah Restock <span class="text-red-500">*</span></label>
+                        <input type="number" id="quantityInput" oninput="calculateTotalCost()" placeholder="Contoh: 10" min="1" required class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Estimasi Total Biaya</label>
+                        <input type="text" id="totalCostInput" placeholder="Rp 0" readonly class="w-full px-3.5 py-2 border border-gray-200 bg-teal-50/50 text-teal-900 font-bold rounded-lg text-xs focus:outline-none cursor-not-allowed">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Catatan Tambahan</label>
+                    <textarea rows="3" placeholder="Masukkan instruksi khusus..." class="w-full p-3 border border-gray-300 rounded-lg text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-teal-500"></textarea>
+                </div>
+
+                <!-- Modal Footer Actions -->
+                <div class="pt-4 border-t border-gray-100 flex justify-end gap-3">
+                    <button type="button" onclick="toggleNewRestockModal(false)" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold px-4 py-2 rounded-lg transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="bg-primary bg-primary-hover text-white text-xs font-semibold px-5 py-2 rounded-lg shadow-sm flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-plus text-xs"></i> Tambah Pengajuan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- LOGIKA JAVASCRIPT Interaktif -->
+    <script>
+        let orderCount = 891;
+        let totalItems = 0;
+
+        function calculateTotalCost() {
+            const productSelect = document.getElementById('productSelect');
+            const quantityInput = document.getElementById('quantityInput');
+            const totalCostInput = document.getElementById('totalCostInput');
+
+            const selectedOption = productSelect.options[productSelect.selectedIndex];
+            const unitPrice = parseFloat(selectedOption.getAttribute('data-price')) || 0;
+            const quantity = parseInt(quantityInput.value) || 0;
+
+            const totalCost = unitPrice * quantity;
+
+            if (totalCost > 0) {
+                totalCostInput.value = 'Rp ' + totalCost.toLocaleString('id-ID');
+            } else {
+                totalCostInput.value = 'Rp 0';
+            }
+        }
+
+        function toggleNewRestockModal(show) {
+            const modal = document.getElementById('newRestockModal');
+            if (show) modal.classList.remove('hidden');
+            else modal.classList.add('hidden');
+        }
+
+        function toggleHistoryModal(show) {
+            alert("Belum ada riwayat pengajuan sebelumnya.");
+        }
+
+        // AKSI SAAT "TAMBAH PENGAJUAN" DISUBMIT
+        function handleNewRestockSubmit(event) {
+            event.preventDefault();
+
+            const productSelect = document.getElementById('productSelect').value;
+            const vendorSelect = document.getElementById('vendorSelect').value;
+            const quantityInput = document.getElementById('quantityInput').value;
+            const totalCostInput = document.getElementById('totalCostInput').value;
+
+            const today = new Date();
+            const options = { day: 'numeric', month: 'short', year: 'numeric' };
+            const dateString = today.toLocaleDateString('id-ID', options);
+
+            const newOrderId = `ORD-2026-0${orderCount++}`;
+
+            // Sembunyikan pesan empty state saat ada data masuk
+            document.getElementById('emptyState').classList.add('hidden');
+
+            const newRowHtml = `
+                <tr class="hover:bg-slate-50 transition bg-teal-50/20">
+                    <td class="py-4 px-6 font-medium text-gray-800">${newOrderId}</td>
+                    <td class="py-4 px-6 text-gray-600">${dateString}</td>
+                    <td class="py-4 px-6 font-semibold text-gray-900">${productSelect}</td>
+                    <td class="py-4 px-6 font-medium text-gray-800">${vendorSelect}</td>
+                    <td class="py-4 px-6 text-center font-bold text-teal-900">${parseInt(quantityInput).toLocaleString('id-ID')}</td>
+                    <td class="py-4 px-6 text-right font-bold text-teal-900">${totalCostInput}</td>
+                    <td class="py-4 px-6 text-center">
+                        <span class="bg-teal-100 text-teal-800 border border-teal-300 px-3 py-1 rounded-full text-[10px] font-semibold inline-flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span> Baru
+                        </span>
+                    </td>
+                </tr>
+            `;
+
+            const tableBody = document.getElementById('pengajuanTableBody');
+            tableBody.insertAdjacentHTML('afterbegin', newRowHtml);
+
+            // Update hitungan entri
+            totalItems++;
+            document.getElementById('entryCounter').innerText = `Menampilkan ${totalItems} entri pengajuan.`;
+
+            // Reset form dan tutup modal
+            document.getElementById('newRestockForm').reset();
+            document.getElementById('totalCostInput').value = 'Rp 0';
+            toggleNewRestockModal(false);
+        }
+
+        function sendOrder() {
+            if (totalItems === 0) {
+                alert("Daftar pengajuan masih kosong. Silakan tambahkan barang terlebih dahulu.");
+            } else {
+                alert(`Berhasil! ${totalItems} pesanan telah dikirimkan ke pemasok.`);
+            }
+        }
+    </script>
+
+</body>
+</html>

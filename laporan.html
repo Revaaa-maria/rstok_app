@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R-STOK - Laporan Analisis Stok & Restock</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN untuk Grafik -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome untuk Icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Poppins) -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8fafc;
+        }
+        .bg-primary {
+            background-color: #005a54;
+        }
+        .bg-primary-hover:hover {
+            background-color: #004540;
+        }
+        .bg-menu-active {
+            background-color: #4daaa1;
+        }
+        .text-primary {
+            color: #005a54;
+        }
+    </style>
+</head>
+<body class="text-gray-700 min-h-screen flex">
+
+    <div class="flex w-full min-h-screen">
+        <!-- Sidebar Navigation -->
+        <aside class="w-64 bg-slate-50/50 border-r border-gray-200 flex flex-col justify-between p-6 hidden md:flex shrink-0">
+            <div>
+                <!-- Logo R-STOK -->
+                <div class="flex items-center gap-3 mb-8">
+                    <img src="rstok-logo/logo.png" alt="R-STOK Logo" class="h-10 w-auto object-contain" onerror="this.style.display='none'; document.getElementById('sidebar-logo-fallback').classList.remove('hidden');">
+                    <div id="sidebar-logo-fallback" class="hidden w-9 h-9 bg-teal-600 text-white font-bold rounded-lg flex items-center justify-center text-xs">
+                        R
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-base text-teal-900 leading-tight">R-STOK</h1>
+                        <p class="text-[10px] text-gray-400 font-medium tracking-wider">Wholesale Restock</p>
+                    </div>
+                </div>
+
+                <!-- Menu Items -->
+                <nav class="space-y-3 text-xs font-medium">
+                    <a href="dashboard.html" class="flex items-center gap-3 text-gray-600 hover:text-primary p-2.5 rounded-lg transition">
+                        <i class="fa-solid fa-shapes text-sm"></i>
+                        <span>Beranda Dashboard</span>
+                    </a>
+                    
+                    <a href="stok barang.html" class="flex items-center gap-3 text-gray-600 hover:text-primary p-2.5 rounded-lg transition">
+                        <i class="fa-solid fa-boxes-stacked text-sm"></i>
+                        <span>Stock Barang</span>
+                    </a>
+
+                    <a href="permintaan restock.html" class="flex items-center gap-3 text-gray-600 hover:text-primary p-2.5 rounded-lg transition">
+                        <i class="fa-solid fa-file-invoice text-sm"></i>
+                        <span>Permintaan Restock</span>
+                    </a>
+
+                    <!-- Menu Active: Laporan -->
+                    <a href="laporan.html" class="flex items-center gap-3 text-white bg-menu-active p-2.5 rounded-lg font-semibold shadow-sm">
+                        <i class="fa-solid fa-chart-pie text-sm"></i>
+                        <span>Laporan</span>
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Bottom Menu -->
+            <div class="space-y-3 text-xs font-medium border-t border-gray-200 pt-6">
+                <a href="#" class="flex items-center gap-3 text-gray-600 hover:text-primary p-2 transition">
+                    <i class="fa-solid fa-gear text-sm"></i>
+                    <span>Pengaturan</span>
+                </a>
+                <a href="index.html" class="flex items-center gap-3 text-gray-600 hover:text-red-600 p-2 transition">
+                    <i class="fa-solid fa-right-from-bracket text-sm"></i>
+                    <span>Keluar</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 flex flex-col min-h-screen p-8 md:p-10 justify-between">
+            <div>
+                <!-- Page Header -->
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900">Laporan Analisis Stok & Restock</h2>
+                        <p class="text-xs text-gray-500 mt-1">Ringkasan pergerakan inventaris dan efisiensi pengadaan barang grosir.</p>
+                    </div>
+                    
+                    <!-- Action Header Controls -->
+                    <div class="flex items-center gap-3">
+                        <!-- Dropdown Filter Bulan -->
+                        <div class="relative">
+                            <select id="periodFilter" onchange="checkReportData()" class="bg-white border border-gray-300 text-gray-700 text-xs font-medium px-4 py-2.5 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-teal-500 cursor-pointer">
+                                <option value="current">Bulan Ini (Juli 2026)</option>
+                                <option value="prev">Bulan Lalu (Juni 2026)</option>
+                                <option value="empty" selected>Periode Berjalan (Kosong)</option>
+                            </select>
+                        </div>
+
+                        <!-- Button Unduh Excel -->
+                        <button onclick="downloadReport('Excel')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm flex items-center gap-2 transition cursor-pointer">
+                            <i class="fa-solid fa-file-excel text-xs"></i> Unduh Excel
+                        </button>
+
+                        <!-- Button Unduh PDF -->
+                        <button onclick="downloadReport('PDF')" class="bg-primary bg-primary-hover text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm flex items-center gap-2 transition cursor-pointer">
+                            <i class="fa-solid fa-file-pdf text-xs"></i> Unduh Laporan PDF
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ALERT SIMULASI DATA (Bisa Diklik Saat Demo) -->
+                <div id="demoNotice" class="bg-teal-50 border border-teal-200 rounded-xl p-4 mb-8 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center text-sm font-bold">
+                            <i class="fa-solid fa-circle-info"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-teal-900">Laporan Saat Ini Masih Kosong</p>
+                            <p class="text-[11px] text-teal-700">Belum ada transaksi restock yang terselesaikan pada periode ini. Klik tombol di kanan untuk memuat sampel data laporan.</p>
+                        </div>
+                    </div>
+                    <button onclick="populateSampleData()" class="bg-teal-800 hover:bg-teal-900 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition shrink-0 cursor-pointer shadow-sm">
+                        <i class="fa-solid fa-chart-line text-xs mr-1.5"></i> Tampilkan Sample Data Laporan
+                    </button>
+                </div>
+
+                <!-- DASHBOARD REPORT CONTAINER -->
+                
+                <!-- STATE 1: KOSONG (EMPTY STATE) -->
+                <div id="emptyReportState" class="bg-white border border-gray-200 rounded-xl p-16 text-center flex flex-col items-center justify-center shadow-sm">
+                    <div class="w-20 h-20 bg-gray-100 text-gray-300 rounded-full flex items-center justify-center mb-4">
+                        <i class="fa-solid fa-chart-pie text-3xl"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-gray-700 mb-1">Belum Ada Data Analisis Restock</h3>
+                    <p class="text-xs text-gray-400 max-w-md mb-6">
+                        Data analisis statistik, pengeluaran restock, dan tren penggunaan barang akan muncul secara otomatis setelah pesanan restock berhasil diproses.
+                    </p>
+                    <a href="permintaan restock.html" class="bg-primary bg-primary-hover text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition shadow-sm inline-flex items-center gap-2">
+                        <i class="fa-solid fa-plus text-xs"></i> Buat Permintaan Restock Baru
+                    </a>
+                </div>
+
+                <!-- STATE 2: BERISI DATA (TAMPILAN STATISTIK LENGKAP) -->
+                <div id="activeReportContent" class="hidden space-y-6">
+                    <!-- Top Row Grid (Total Pengeluaran & Tren Penggunaan) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Total Pengeluaran Restock Card -->
+                        <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <div class="flex justify-between items-start mb-4">
+                                    <span class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">Total Pengeluaran Restock</span>
+                                    <span class="w-7 h-7 rounded-lg bg-red-50 text-red-500 flex items-center justify-center text-xs">
+                                        <i class="fa-solid fa-arrow-trend-up"></i>
+                                    </span>
+                                </div>
+                                <div class="mb-6">
+                                    <h3 id="statTotalExpense" class="text-3xl font-bold text-gray-900">Rp 120.0M</h3>
+                                    <p class="text-xs font-semibold text-emerald-600 mt-1 flex items-center gap-1">
+                                        <i class="fa-solid fa-arrow-up text-[10px]"></i> +12.5% <span class="text-gray-400 font-normal">dari bulan lalu</span>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Rincian Kategori Barang -->
+                            <div class="border-t border-gray-100 pt-4 space-y-3">
+                                <span class="text-xs font-bold text-gray-800 block mb-1">Rincian Kategori Barang</span>
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="text-gray-600 font-medium">Sembako & Bahan Pokok</span>
+                                    <span class="font-bold text-gray-900">Rp 68.0M</span>
+                                </div>
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="text-gray-600 font-medium">Minuman Kemasan</span>
+                                    <span class="font-bold text-gray-900">Rp 32.5M</span>
+                                </div>
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="text-gray-600 font-medium">Logistik & Distribusi</span>
+                                    <span class="font-bold text-gray-900">Rp 19.5M</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tren Penggunaan & Restock Barang Chart -->
+                        <div class="lg:col-span-2 bg-white border border-gray-200 rounded-xl p-6 shadow-sm flex flex-col justify-between">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-sm font-bold text-gray-900">Tren Penggunaan & Restock Barang</h3>
+                                <button onclick="alert('Menu Opsi Grafik')" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-ellipsis-vertical text-sm"></i></button>
+                            </div>
+                            <div class="h-56 w-full relative">
+                                <canvas id="trendChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Row Grid (Produk Paling Aktif & Distribusi Pemasok) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Produk Paling Aktif Card -->
+                        <div class="lg:col-span-2 bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                            <h3 class="text-sm font-bold text-gray-900 mb-6">Produk Paling Aktif (Restock & Terjual)</h3>
+                            
+                            <div class="space-y-5">
+                                <!-- Barang 1 -->
+                                <div>
+                                    <div class="flex justify-between items-center text-xs mb-1.5">
+                                        <span class="font-bold text-gray-800">BRS-PRM-25-SAK <span class="text-gray-500 font-normal">(Beras Putih Premium 25kg)</span></span>
+                                        <span class="font-bold text-teal-900">150 Karung</span>
+                                    </div>
+                                    <div class="w-full bg-gray-100 rounded-full h-2">
+                                        <div class="bg-teal-800 h-2 rounded-full" style="width: 85%"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Barang 2 -->
+                                <div>
+                                    <div class="flex justify-between items-center text-xs mb-1.5">
+                                        <span class="font-bold text-gray-800">MYK-GRG-2L-BOX <span class="text-gray-500 font-normal">(Minyak Goreng Pouch 2L)</span></span>
+                                        <span class="font-bold text-teal-900">85 Karton</span>
+                                    </div>
+                                    <div class="w-full bg-gray-100 rounded-full h-2">
+                                        <div class="bg-teal-800 h-2 rounded-full" style="width: 60%"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Barang 3 -->
+                                <div>
+                                    <div class="flex justify-between items-center text-xs mb-1.5">
+                                        <span class="font-bold text-gray-800">GLA-PSR-1K-SAK <span class="text-gray-500 font-normal">(Gula Pasir 1kg)</span></span>
+                                        <span class="font-bold text-amber-600">35 Sak</span>
+                                    </div>
+                                    <div class="w-full bg-gray-100 rounded-full h-2">
+                                        <div class="bg-amber-500 h-2 rounded-full" style="width: 35%"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Barang 4 -->
+                                <div>
+                                    <div class="flex justify-between items-center text-xs mb-1.5">
+                                        <span class="font-bold text-gray-800">KOP-RBS-1K-BOX <span class="text-gray-500 font-normal">(Kopi Robusta Kemasan 1kg)</span></span>
+                                        <span class="font-bold text-red-600">12 Karton (Kritis)</span>
+                                    </div>
+                                    <div class="w-full bg-gray-100 rounded-full h-2">
+                                        <div class="bg-red-500 h-2 rounded-full" style="width: 15%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Distribusi Pemasok Utama Donut Chart -->
+                        <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm flex flex-col justify-between">
+                            <div class="flex justify-between items-center mb-2">
+                                <h3 class="text-sm font-bold text-gray-900">Distribusi Pemasok Utama</h3>
+                                <button onclick="alert('Pengaturan Pemasok')" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-sliders text-sm"></i></button>
+                            </div>
+
+                            <!-- Donut Chart Container -->
+                            <div class="relative w-40 h-40 mx-auto my-2">
+                                <canvas id="supplierChart"></canvas>
+                                <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                                    <span class="text-xl font-bold text-gray-900">4</span>
+                                    <span class="text-[10px] text-gray-400 font-medium">Pemasok</span>
+                                </div>
+                            </div>
+
+                            <!-- Legend List -->
+                            <div class="space-y-2 text-xs border-t border-gray-100 pt-3">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-teal-900"></span>
+                                        <span class="font-medium text-gray-700">PT. Global Logistik Nusantara</span>
+                                    </div>
+                                    <span class="text-gray-400 text-[10px]">40% • Rp 48M</span>
+                                </div>
+
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-amber-800"></span>
+                                        <span class="font-medium text-gray-700">Distributor Utama Jaya</span>
+                                    </div>
+                                    <span class="text-gray-400 text-[10px]">30% • Rp 36M</span>
+                                </div>
+
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-orange-400"></span>
+                                        <span class="font-medium text-gray-700">CV. Mitra Makmur Abadi</span>
+                                    </div>
+                                    <span class="text-gray-400 text-[10px]">20% • Rp 24M</span>
+                                </div>
+
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+                                        <span class="font-medium text-gray-700">PT. Sumber Pangan Sentosa</span>
+                                    </div>
+                                    <span class="text-gray-400 text-[10px]">10% • Rp 12M</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Footer Area -->
+            <div class="pt-8 border-t border-gray-200 flex justify-between items-center text-xs text-gray-400">
+                <p>&copy; 2026 R-STOK Wholesale Inventory System. Seluruh hak cipta dilindungi.</p>
+                <div class="flex gap-4">
+                    <a href="#" class="hover:underline">Bantuan</a>
+                    <a href="#" class="hover:underline">Dokumentasi</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- LOGIKA JAVASCRIPT Interaktif -->
+    <script>
+        let trendChartInstance = null;
+        let supplierChartInstance = null;
+
+        // FUNGSI UNTUK MEMUAT SAMPLES DATA LAPORAN
+        function populateSampleData() {
+            document.getElementById('emptyReportState').classList.add('hidden');
+            document.getElementById('activeReportContent').classList.remove('hidden');
+            document.getElementById('demoNotice').classList.add('hidden');
+            document.getElementById('periodFilter').value = "current";
+
+            // Render Charts saat data dimuat
+            setTimeout(() => {
+                renderCharts();
+            }, 100);
+        }
+
+        function checkReportData() {
+            const filterVal = document.getElementById('periodFilter').value;
+            if (filterVal === 'empty') {
+                document.getElementById('emptyReportState').classList.remove('hidden');
+                document.getElementById('activeReportContent').classList.add('hidden');
+                document.getElementById('demoNotice').classList.remove('hidden');
+            } else {
+                populateSampleData();
+            }
+        }
+
+        // FUNGSI INSIALISASI CHART.JS
+        function renderCharts() {
+            // Line Chart: Tren Penggunaan & Restock
+            const ctxTrend = document.getElementById('trendChart').getContext('2d');
+            if (trendChartInstance) trendChartInstance.destroy();
+
+            trendChartInstance = new Chart(ctxTrend, {
+                type: 'line',
+                data: {
+                    labels: ['Minggu 1', 'Minggu 2', 'Minggu 3', 'Minggu 4'],
+                    datasets: [
+                        {
+                            label: 'Penggunaan Stok',
+                            data: [150, 280, 420, 510],
+                            borderColor: '#005a54',
+                            backgroundColor: '#005a54',
+                            borderWidth: 2.5,
+                            tension: 0.1,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        },
+                        {
+                            label: 'Volume Restock',
+                            data: [80, 200, 360, 480],
+                            borderColor: '#f97316',
+                            borderDash: [5, 5],
+                            backgroundColor: '#f97316',
+                            borderWidth: 2,
+                            tension: 0.1,
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                font: { size: 11, family: 'Poppins' },
+                                usePointStyle: true
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                font: { size: 10, family: 'Poppins' },
+                                callback: function(value) { return value + ' unit'; }
+                            },
+                            grid: { color: '#f1f5f9' }
+                        },
+                        x: {
+                            ticks: { font: { size: 10, family: 'Poppins' } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // Donut Chart: Distribusi Pemasok Utama
+            const ctxSupplier = document.getElementById('supplierChart').getContext('2d');
+            if (supplierChartInstance) supplierChartInstance.destroy();
+
+            supplierChartInstance = new Chart(ctxSupplier, {
+                type: 'doughnut',
+                data: {
+                    labels: [
+                        'PT. Global Logistik Nusantara',
+                        'Distributor Utama Jaya',
+                        'CV. Mitra Makmur Abadi',
+                        'PT. Sumber Pangan Sentosa'
+                    ],
+                    datasets: [{
+                        data: [40, 30, 20, 10],
+                        backgroundColor: ['#005a54', '#92400e', '#fb923c', '#cbd5e1'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '75%',
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        function downloadReport(type) {
+            alert(`Fitur Unduh Laporan ${type} telah diproses.`);
+        }
+    </script>
+</body>
+</html>

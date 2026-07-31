@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R-STOK - Beranda Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome untuk Icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Poppins) -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8fafc;
+        }
+        .bg-primary {
+            background-color: #005a54;
+        }
+        .bg-menu-active {
+            background-color: #4daaa1;
+        }
+        .text-primary {
+            color: #005a54;
+        }
+    </style>
+</head>
+<body class="text-gray-700 min-h-screen flex">
+
+    <div class="flex w-full min-h-screen">
+        <!-- Sidebar Navigation -->
+        <aside class="w-64 bg-slate-50/50 border-r border-gray-200 flex flex-col justify-between p-6 hidden md:flex shrink-0">
+            <div>
+                <!-- Logo R-STOK -->
+                <div class="flex items-center gap-3 mb-8">
+                    <img src="rstok-logo/logo.png" alt="R-STOK Logo" class="h-10 w-auto object-contain" onerror="this.style.display='none'; document.getElementById('sidebar-logo-fallback').classList.remove('hidden');">
+                    <div id="sidebar-logo-fallback" class="hidden w-9 h-9 bg-teal-600 text-white font-bold rounded-lg flex items-center justify-center text-xs">
+                        R
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-base text-teal-900 leading-tight">R-STOK</h1>
+                        <p class="text-[10px] text-gray-400 font-medium tracking-wider">Wholesale Restock</p>
+                    </div>
+                </div>
+
+                <!-- Menu Items -->
+                <nav class="space-y-3 text-xs font-medium">
+                    <!-- Menu Active: Beranda Dashboard -->
+                    <a href="dashboard.html" class="flex items-center gap-3 text-white bg-menu-active p-2.5 rounded-lg font-semibold shadow-sm">
+                        <i class="fa-solid fa-shapes text-sm"></i>
+                        <span>Beranda Dashboard</span>
+                    </a>
+                    
+                    <a href="stok barang.html" class="flex items-center gap-3 text-gray-600 hover:text-primary p-2.5 rounded-lg transition">
+                        <i class="fa-solid fa-boxes-stacked text-sm"></i>
+                        <span>Stock Barang</span>
+                    </a>
+
+                    <a href="permintaan restock.html" class="flex items-center gap-3 text-gray-600 hover:text-primary p-2.5 rounded-lg transition">
+                        <i class="fa-solid fa-file-invoice text-sm"></i>
+                        <span>Permintaan Restock</span>
+                    </a>
+
+                    <a href="laporan.html" class="flex items-center gap-3 text-gray-600 hover:text-primary p-2.5 rounded-lg transition">
+                        <i class="fa-solid fa-chart-pie text-sm"></i>
+                        <span>Laporan</span>
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Bottom Menu -->
+            <div class="space-y-3 text-xs font-medium border-t border-gray-200 pt-6">
+                <a href="#" class="flex items-center gap-3 text-gray-600 hover:text-primary p-2 transition">
+                    <i class="fa-solid fa-gear text-sm"></i>
+                    <span>Pengaturan</span>
+                </a>
+                <a href="index.html" class="flex items-center gap-3 text-gray-600 hover:text-red-600 p-2 transition">
+                    <i class="fa-solid fa-right-from-bracket text-sm"></i>
+                    <span>Keluar</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 flex flex-col min-h-screen p-8 md:p-10 bg-slate-50">
+            <!-- Header User Bar -->
+            <div class="flex justify-end items-center gap-4 mb-8">
+                <button class="text-gray-400 hover:text-gray-600 transition">
+                    <i class="fa-regular fa-bell text-lg"></i>
+                </button>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-medium text-gray-700">Halo, Reva</span>
+                    <div class="w-8 h-8 rounded-full bg-teal-400 text-teal-900 font-bold text-xs flex items-center justify-center">
+                        RB
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page Title -->
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">Dasbor Utama – R-STOK</h2>
+
+            <!-- Metric Cards Container (BERSIH / KOSONG = 0 ATAU Rp 0) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+                <!-- Card 1 -->
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex flex-col justify-between">
+                    <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4">
+                        <i class="fa-solid fa-box-archive text-sm"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-gray-500">Total Produk Stok</p>
+                        <h3 class="text-2xl font-extrabold text-gray-900 mt-1">0</h3>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex flex-col justify-between">
+                    <div class="w-9 h-9 rounded-lg bg-orange-100 text-orange-500 flex items-center justify-center mb-4">
+                        <i class="fa-solid fa-cart-shopping text-sm"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-gray-500">Permintaan Restock Baru</p>
+                        <h3 class="text-2xl font-extrabold text-gray-900 mt-1">0</h3>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex flex-col justify-between">
+                    <div class="w-9 h-9 rounded-lg bg-red-100 text-red-500 flex items-center justify-center mb-4">
+                        <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-gray-500">Stok Kritis</p>
+                        <h3 class="text-2xl font-extrabold text-gray-900 mt-1">0</h3>
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex flex-col justify-between">
+                    <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center mb-4">
+                        <i class="fa-solid fa-wallet text-sm"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-gray-500">Laporan Restock Bulan Ini</p>
+                        <h3 class="text-2xl font-extrabold text-gray-900 mt-1">Rp 0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table Section: Ringkasan Stok Rendah (EMPTY STATE) -->
+            <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-gray-200">
+                    <h3 class="text-base font-bold text-gray-900">Ringkasan Stok Rendah</h3>
+                </div>
+
+                <!-- Tampilan Jika Data Kosong (Umum digunakan di aplikasi web) -->
+                <div class="p-12 text-center flex flex-col items-center justify-center">
+                    <div class="w-16 h-16 bg-gray-100 text-gray-300 rounded-full flex items-center justify-center mb-3">
+                        <i class="fa-solid fa-box-open text-2xl"></i>
+                    </div>
+                    <p class="text-sm font-semibold text-gray-500">Belum ada data stok rendah</p>
+                    <p class="text-xs text-gray-400 mt-1">Data barang yang membutuhkan restock akan ditampilkan di sini.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>
